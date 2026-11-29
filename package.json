@@ -1,0 +1,37 @@
+{
+  "name": "alimcall",
+  "productName": "AlimCall",
+  "version": "1.0.0",
+  "description": "Видеозвонки 1 на 1 на WebRTC",
+  "author": {
+    "name": "Abrorbek Alimzhanov",
+    "email": "IsagiYoichiEgo@users.noreply.github.com"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/IsagiYoichiEgo/Web-Video-call",
+  "repository": "github:IsagiYoichiEgo/Web-Video-call",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.alimzhanov.alimcall",
+    "productName": "AlimCall",
+    "copyright": "Copyright © 2026 Abrorbek Alimzhanov",
+    "files": ["main.js", "index.html", "package.json"],
+    "directories": { "output": "dist" },
+    "win": { "target": [{ "target": "nsis", "arch": ["x64"] }] },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false,
+      "shortcutName": "AlimCall",
+      "artifactName": "AlimCall-Setup-${version}.${ext}"
+    }
+  }
+}
