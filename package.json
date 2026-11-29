@@ -1,7 +1,7 @@
 {
   "name": "alimcall",
   "productName": "AlimCall",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Видеозвонки 1 на 1 на WebRTC",
   "author": {
     "name": "Abrorbek Alimzhanov",
