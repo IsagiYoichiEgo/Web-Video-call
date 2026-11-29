@@ -9,6 +9,7 @@ function createWindow() {
     autoHideMenuBar: true,
     webPreferences: { contextIsolation: true }
   });
+  win.on('page-title-updated', e => e.preventDefault());
   win.loadFile(path.join(__dirname, 'index.html'));
 }
 

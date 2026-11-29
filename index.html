@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Видеозвонок 1 на 1 (WebRTC)</title>
+<title>AlimCall</title>
 <style>
   *{box-sizing:border-box}
   body{margin:0;font-family:system-ui,sans-serif;background:#111;color:#eee;display:flex;flex-direction:column;min-height:100vh}
@@ -38,6 +38,7 @@ const $ = id => document.getElementById(id);
 const statusEl = $('status'), localV = $('local'), remoteV = $('remote');
 const setStatus = t => statusEl.textContent = t;
 
+const myId = Math.random().toString(36).slice(2);
 let ws, pc, localStream, pendingCandidates = [], closedByUser = false;
 
 const send = obj => ws && ws.readyState === WebSocket.OPEN && ws.send(JSON.stringify(obj));
@@ -57,7 +58,7 @@ function connectWS() {
   ws = new WebSocket(SIGNALING_URL);
   ws.onopen = () => {
     setStatus('Ожидание собеседника… (откройте эту страницу во втором окне)');
-    send({ type: 'ready' });
+    send({ type: 'ready', id: myId });
   };
   ws.onmessage = async ev => {
     let text = typeof ev.data === 'string' ? ev.data : await ev.data.text();
@@ -99,15 +100,22 @@ async function flushCandidates() {
   pendingCandidates = [];
 }
 
+async function makeOffer() {
+  createPeer();
+  const offer = await pc.createOffer();
+  await pc.setLocalDescription(offer);
+  send({ type: 'offer', sdp: pc.localDescription });
+  setStatus('Звоним…');
+}
+
 async function onSignal(msg) {
   switch (msg.type) {
     case 'ready': {
-      // Пришёл второй участник — мы (кто был первым) создаём offer.
-      createPeer();
-      const offer = await pc.createOffer();
-      await pc.setLocalDescription(offer);
-      send({ type: 'offer', sdp: pc.localDescription });
-      setStatus('Звоним…');
+      if (msg.id === myId) return;
+      // отвечаем, чтобы собеседник тоже узнал наш id
+      if (!msg.ack) send({ type: 'ready', id: myId, ack: true });
+      // offer создаёт только участник с меньшим id — так не бывает двух offer сразу
+      if (myId < msg.id) await makeOffer();
       break;
     }
     case 'offer': {
@@ -120,7 +128,7 @@ async function onSignal(msg) {
       break;
     }
     case 'answer':
-      if (!pc) return;
+      if (!pc || pc.signalingState !== 'have-local-offer') return;
       await pc.setRemoteDescription(msg.sdp);
       await flushCandidates();
       break;
@@ -132,7 +140,7 @@ async function onSignal(msg) {
     case 'peer-left':
       closePeer();
       setStatus('Собеседник вышел. Ожидание нового…');
-      send({ type: 'ready' });
+      send({ type: 'ready', id: myId });
       break;
   }
 }
